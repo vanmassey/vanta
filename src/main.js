@@ -33,8 +33,10 @@ export class Game {
     this.boss = null;
 
     this.initRenderer();
+    if (window.bootProgress) window.bootProgress('raising the skyline…');
     this.audio = new AudioSys();
     this.world = new World(this.scene);
+    if (window.bootProgress) window.bootProgress('letting the city breathe…');
     this.player = new Player(this);
     this.missions = new Missions(this);
     this.ui = new UI(this);
@@ -60,6 +62,7 @@ export class Game {
   }
 
   initRenderer() {
+    if (window.bootProgress) window.bootProgress('waking the renderer…');
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -683,5 +686,16 @@ export class Game {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  window.game = new Game();
+  const boot = document.getElementById('boot');
+  const bootMsg = document.getElementById('boot-msg');
+  try {
+    window.game = new Game();
+    if (boot) boot.remove();
+  } catch (err) {
+    console.error(err);
+    if (bootMsg) {
+      bootMsg.textContent = 'FAILED TO START — ' + (err && err.message ? err.message : err);
+      bootMsg.style.color = '#ff3344';
+    }
+  }
 });

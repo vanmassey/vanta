@@ -98,12 +98,33 @@
   .ending-stats { font-size: 15px; line-height: 2; color: #cfe6f5; text-align: center; margin-bottom: 10px; }
   .ending-stats div:first-child { color: #ff9a1f; margin-bottom: 10px; max-width: 560px; line-height: 1.7; }
 
+  #boot { position: fixed; inset: 0; background: #05070e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 50; }
+  .boot-title { font-size: 64px; letter-spacing: 22px; color: #00e5ff; text-shadow: 0 0 40px rgba(0,229,255,0.8); margin-left: 22px; }
+  #boot-msg { font-size: 13px; letter-spacing: 3px; color: #6b7a90; }
+
   .codex-list::-webkit-scrollbar, .shop-list::-webkit-scrollbar { width: 8px; }
   .codex-list::-webkit-scrollbar-thumb, .shop-list::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); }
 </style>
 </head>
 <body>
+<div id="boot">
+  <div class="boot-title">VANTA</div>
+  <div id="boot-msg">generating the city…</div>
+</div>
 <div id="ui"></div>
+<script>
+  window.bootProgress = function (msg) {
+    var m = document.getElementById('boot-msg');
+    if (m) m.textContent = msg;
+  };
+  window.addEventListener('error', function (e) {
+    var m = document.getElementById('boot-msg');
+    if (m && document.getElementById('boot')) {
+      m.textContent = 'FAILED TO LOAD — ' + (e.message || 'unknown error') + ' (file: ' + (e.filename || '?') + ' line ' + (e.lineno || '?') + ')';
+      m.style.color = '#ff3344';
+    }
+  });
+</script>
 <script type="importmap">
   { "imports": { "three": "./vendor/three.module.js" } }
 </script>

@@ -86,7 +86,7 @@ function textTexture(text, color, bg = '#08060e') {
 }
 
 function groundTexture() {
-  const S = 4096;
+  const S = 2048;
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d');
