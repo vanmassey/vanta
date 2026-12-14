@@ -36,6 +36,8 @@ export class Car {
     this.group.add(this.headlightL, this.headlightR);
     this.headlightL.position.set(-0.6, 0.7, -2.1);
     this.headlightR.position.set(0.6, 0.7, -2.1);
+    this.headlightL.visible = false;
+    this.headlightR.visible = false;
 
     if (mode === 'traffic') {
       const alongX = Math.abs(Math.sin(heading)) < 0.5 ? false : true;
@@ -54,6 +56,8 @@ export class Car {
   enter() {
     this.mode = 'player';
     this.driver = 'kess';
+    this.headlightL.visible = true;
+    this.headlightR.visible = true;
     this.headlightL.intensity = 130;
     this.headlightR.intensity = 130;
     this.game.audio.engineStart();
@@ -63,6 +67,8 @@ export class Car {
     this.mode = 'parked';
     this.driver = null;
     this.speed *= 0;
+    this.headlightL.visible = false;
+    this.headlightR.visible = false;
     this.headlightL.intensity = 0;
     this.headlightR.intensity = 0;
     this.game.audio.engineStop();
@@ -171,9 +177,6 @@ export class Car {
         o.material.emissiveIntensity = 0;
       }
     });
-    const burn = new THREE.PointLight(0xff5522, 40, 30, 2);
-    burn.position.y = 1;
-    this.group.add(burn);
     this.mode = 'wreck';
     this.game.audio.engineStop();
   }

@@ -64,6 +64,10 @@ export class Game {
   initRenderer() {
     if (window.bootProgress) window.bootProgress('waking the renderer…');
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.showFatal('GRAPHICS CONTEXT LOST — your GPU dropped WebGL mid-frame. Reload the page; if it keeps happening, enable hardware acceleration in your browser settings or try Chrome/Edge.');
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -213,10 +217,7 @@ export class Game {
       mesh.position.set(def.x, 1.1, def.z);
       mesh.rotation.y = Math.random() * Math.PI;
       this.scene.add(mesh);
-      const light = new THREE.PointLight(0xb44cff, 8, 8, 2);
-      light.position.set(def.x, 1.3, def.z);
-      this.scene.add(light);
-      this.shards.push({ def, mesh, light });
+      this.shards.push({ def, mesh });
     }
   }
 
@@ -255,7 +256,6 @@ export class Game {
     for (const s of this.shards) {
       if (this.shardsFound.has(s.def.id)) {
         s.mesh.visible = false;
-        s.light.visible = false;
         s.collected = true;
       }
     }
@@ -507,6 +507,21 @@ export class Game {
     }
   }
 
+  showFatal(msg) {
+    let boot = document.getElementById('boot');
+    if (!boot) {
+      boot = document.createElement('div');
+      boot.id = 'boot';
+      boot.innerHTML = '<div class="boot-title">VANTA</div><div id="boot-msg"></div>';
+      document.body.appendChild(boot);
+    }
+    const m = document.getElementById('boot-msg');
+    if (m) {
+      m.textContent = msg;
+      m.style.color = '#ff3344';
+    }
+  }
+
   handleInteractions(dt) {
     const p = this.player;
     if (p.inCar) {
@@ -584,7 +599,6 @@ export class Game {
       if (d2 < 4 && this.player.pos.y < 2) {
         s.collected = true;
         s.mesh.visible = false;
-        s.light.visible = false;
         this.shardsFound.add(s.def.id);
         this.audio.pickup();
         this.ui.toast('DATA SHARD — ' + s.def.title, 4200);
@@ -649,6 +663,7 @@ export class Game {
       for (const c of this.traffic) c.update(dt, {});
       this.world.update(dt, this.camera.position, this.menuT);
       this.renderer.render(this.scene, this.camera);
+      this.clearBoot();
       return;
     }
 
@@ -682,15 +697,21 @@ export class Game {
     }
 
     this.renderer.render(this.scene, this.camera);
+    this.clearBoot();
+  }
+
+  clearBoot() {
+    if (this._firstFrameDone) return;
+    this._firstFrameDone = true;
+    const boot = document.getElementById('boot');
+    if (boot) boot.remove();
   }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const boot = document.getElementById('boot');
   const bootMsg = document.getElementById('boot-msg');
   try {
     window.game = new Game();
-    if (boot) boot.remove();
   } catch (err) {
     console.error(err);
     if (bootMsg) {

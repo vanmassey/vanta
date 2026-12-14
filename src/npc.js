@@ -274,9 +274,6 @@ export class Pickup {
     );
     this.mesh.position.set(x, 0.8, z);
     game.scene.add(this.mesh);
-    this.light = new THREE.PointLight(color, 6, 6, 2);
-    this.light.position.set(x, 0.9, z);
-    game.scene.add(this.light);
   }
 
   get pos() { return this.mesh.position; }
@@ -288,7 +285,7 @@ export class Pickup {
     const pp = this.game.player.pos;
     if (dist2(this.pos.x, this.pos.z, pp.x, pp.z) < 6) {
       this.taken = true;
-      this.game.scene.remove(this.mesh, this.light);
+      this.game.scene.remove(this.mesh);
       if (this.kind === 'credits') {
         this.game.addCredits(this.value);
       } else {
