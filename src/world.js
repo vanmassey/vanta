@@ -139,8 +139,18 @@ export class World {
     this.parkedCars = [];
     this.blinkers = [];
     this.billboards = [];
+    this.lightBudget = 8;
     this.rng = mulberry32(20870311);
     this.build();
+  }
+
+  addPointLight(color, intensity, distance, x, y, z) {
+    if (this.lightBudget <= 0) return null;
+    this.lightBudget--;
+    const l = new THREE.PointLight(color, intensity, distance, 2);
+    l.position.set(x, y, z);
+    this.scene.add(l);
+    return l;
   }
 
   addCollider(minX, maxX, minZ, maxZ) {
@@ -181,12 +191,12 @@ export class World {
     scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x8ea6c8, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.7 })));
 
     this.buildBlocks();
+    this.buildLandmarkLights();
     this.buildStreetlights();
     this.buildNeon();
     this.buildBillboards();
     this.buildParkedCars();
     this.buildRain();
-    this.buildLandmarkLights();
     this.buildInteractableProps();
   }
 
@@ -205,9 +215,6 @@ export class World {
       screen.rotation.y = Math.PI;
       this.scene.add(body, screen);
       this.addCollider(x - 0.6, x + 0.6, z - 0.4, z + 0.4);
-      const glow = new THREE.PointLight(color, 10, 7, 2);
-      glow.position.set(x, h, z);
-      this.scene.add(glow);
     };
 
     term(LOCATIONS.kiosk.x, LOCATIONS.kiosk.z, 0x00e5ff, 2.0);
@@ -251,9 +258,7 @@ export class World {
       this.scene.add(locker);
       this.addCollider(locker.position.x - 1.3, locker.position.x + 1.3, LOCATIONS.courierDrop.z - 0.4, LOCATIONS.courierDrop.z + 0.4);
     }
-    const lockerGlow = new THREE.PointLight(0xb44cff, 14, 10, 2);
-    lockerGlow.position.set(LOCATIONS.courierDrop.x, 2.6, LOCATIONS.courierDrop.z);
-    this.scene.add(lockerGlow);
+    this.addPointLight(0xb44cff, 14, 10, LOCATIONS.courierDrop.x, 2.6, LOCATIONS.courierDrop.z);
 
     for (const [dx, dz] of [[-41, -3], [-4, -41], [-78, -41]]) {
       term(dx, dz, 0xff3344, 1.4);
@@ -366,10 +371,8 @@ export class World {
     mesh.rotation.y = rot;
     mesh.translateZ(0.15);
     this.scene.add(mesh);
-    if (rng() < 0.25) {
-      const light = new THREE.PointLight(color, 40, 40, 2);
-      light.position.set(x, h, z);
-      this.scene.add(light);
+    if (rng() < 0.12) {
+      this.addPointLight(color, 40, 40, x, h, z);
     }
   }
 
@@ -551,9 +554,8 @@ export class World {
     scene.add(beacon);
     this.blinkers.push(beacon);
 
-    const coreLight = new THREE.PointLight(0x00e5ff, 300, 140, 2);
-    coreLight.position.set(cx, 30, cz);
-    scene.add(coreLight);
+    const coreLight = this.addPointLight(0x00e5ff, 300, 140, cx, 30, cz);
+    void coreLight;
 
     for (const [dx, dz] of [[-22, -22], [22, -22], [-22, 22], [22, 22]]) {
       this.addBuilding(cx + dx, cz + dz, 14, 14, 18, spireTex, rng);
@@ -619,21 +621,13 @@ export class World {
       this.scene.add(crown);
       this.addCollider(x - 0.3, x + 0.3, z - 0.3, z + 0.3);
     }
-    const lamp = new THREE.PointLight(0x9fd8b0, 30, 45, 2);
-    lamp.position.set(cx, 6, cz);
-    this.scene.add(lamp);
+    const lamp = null;
+    void lamp;
   }
 
   buildLandmarkLights() {
-    const l1 = new THREE.PointLight(0xff2d78, 60, 70, 2);
-    l1.position.set(LOCATIONS.club.x, 12, LOCATIONS.club.z);
-    this.scene.add(l1);
-    const l2 = new THREE.PointLight(0xff9a1f, 50, 60, 2);
-    l2.position.set(LOCATIONS.noodleBar.x, 8, LOCATIONS.noodleBar.z);
-    this.scene.add(l2);
-    const l3 = new THREE.PointLight(0x00e5ff, 40, 60, 2);
-    l3.position.set(LOCATIONS.relay.x, 8, LOCATIONS.relay.z);
-    this.scene.add(l3);
+    this.addPointLight(0xff2d78, 60, 70, LOCATIONS.club.x, 12, LOCATIONS.club.z);
+    this.addPointLight(0xff9a1f, 50, 60, LOCATIONS.noodleBar.x, 8, LOCATIONS.noodleBar.z);
   }
 
   resolveCollision(pos, radius) {
